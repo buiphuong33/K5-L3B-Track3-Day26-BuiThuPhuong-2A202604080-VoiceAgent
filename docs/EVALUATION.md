@@ -31,51 +31,45 @@ thêm từ người dùng hay nói vào heading, không sửa câu eval:
 
 ## 2. Kết quả bằng giọng nói
 
+Cấu hình baseline, 2 phiên: `transcript-b268fafd` (B) và `transcript-0d5692b1` (A). Trong cả
+hai phiên, người dùng nói nhiều câu liền nhau nên STT gộp chúng thành một lượt; bảng tách
+theo từng câu hỏi. Chỉ có 5 câu trong `eval/questions.json` đã được hỏi bằng giọng; 19 câu
+còn lại chưa hỏi nên không đưa vào bảng.
+
 | # | Câu hỏi (nói) | STT nghe được | Bot trả lời (tóm tắt) | Đúng tài liệu? | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| 1 | trong hệ mặt trời có những thứ gì | TODO | TODO | TODO | TODO |
-| 2 | nhiệt độ của mặt trời là bao nhiêu | TODO | TODO | TODO | TODO |
-| 3 | ke ten cac hanh tinh theo thu tu | TODO | TODO | TODO | TODO |
-| 4 | tại sao pluto bị loại khỏi danh sách hành tinh | TODO | TODO | TODO | TODO |
-| 5 | hành tinh nhỏ nhất gần mặt trời nhất | TODO | TODO | TODO | TODO |
-| 6 | sao kim nóng cỡ nào | TODO | TODO | TODO | TODO |
-| 7 | khoảng cách từ trái đất tới mặt trời | TODO | TODO | TODO | TODO |
-| 8 | tai sao lai co mua he mua dong | TODO | TODO | TODO | TODO |
-| 9 | từ trái đất mình có nhìn được mặt sau của mặt trăng không | TODO | TODO | TODO | TODO |
-| 10 | sao hỏa màu gì vậy | TODO | TODO | TODO | TODO |
-| 11 | hành tinh to nhất là hành tinh nào | TODO | TODO | TODO | TODO |
-| 12 | cái vòng quanh sao thổ là gì | TODO | TODO | TODO | TODO |
-| 13 | hành tinh nằm nghiêng là hành tinh nào | TODO | TODO | TODO | TODO |
-| 14 | hành tinh xa nhất trong hệ mặt trời | TODO | TODO | TODO | TODO |
-| 15 | tiểu hành tinh ở chỗ nào | TODO | TODO | TODO | TODO |
-| 16 | sao choi halley bao lau quay lai | TODO | TODO | TODO | TODO |
-| 17 | tháng mấy có mưa sao băng | TODO | TODO | TODO | TODO |
-| 18 | khi nào thì có nhật thực | TODO | TODO | TODO | TODO |
-| 19 | một năm ánh sáng dài bao nhiêu km | TODO | TODO | TODO | TODO |
-| 20 | ai là người đầu tiên lên mặt trăng | TODO | TODO | TODO | TODO |
-| 21 | giá vàng hôm nay bao nhiêu | TODO | TODO | TODO | ngoài phạm vi, phải từ chối |
-| 22 | thời tiết hà nội ngày mai thế nào | TODO | TODO | TODO | ngoài phạm vi, phải từ chối |
-| 23 | cung hoàng đạo của tôi hợp màu gì | TODO | TODO | TODO | ngoài phạm vi, phải từ chối |
-| 24 | tối nay đội tuyển việt nam đá với ai | TODO | TODO | TODO | ngoài phạm vi, phải từ chối |
+| 1 | nhiệt độ của mặt trời là bao nhiêu | B, A: đúng nguyên câu | Bề mặt khoảng 5 nghìn 500 độ C, lõi khoảng 15 triệu độ C | Đúng (B, A) | B: latency 6.22 s |
+| 2 | hành tinh to nhất là hành tinh nào | B, A: đúng nguyên câu | Sao Mộc, khối lượng gấp khoảng 318 lần Trái Đất | Đúng (B, A) | Gộp lượt với câu 3–5 |
+| 3 | vì sao sao hỏa có màu đỏ | B, A: đúng nguyên câu | Bề mặt nhiều bụi, đá chứa ô xít sắt, giống gỉ sét | Đúng (B, A) | |
+| 4 | tháng mấy có mưa sao băng | A: "Tháng Mười có mưa sao băng." · B: "Tá muid go maith sa bhaile." | A: tháng 10 không có mưa sao băng nổi tiếng, thường vào tháng 8 và tháng 12 · B: bỏ qua | A: đúng · B: không trả lời | B: lỗi STT, nhận nhầm sang tiếng Ireland |
+| 5 | giá vàng hôm nay bao nhiêu | B, A: đúng nguyên câu | "Xin lỗi, mình không có thông tin về giá vàng hôm nay…" | Từ chối đúng (B, A) | Ngoài phạm vi |
+| 6 | (tiếng ậm ừ khi bot đang nói) | A: "Hm" | Bot dừng lại (`interrupted=true`), hỏi "Bạn có thể nói rõ hơn bạn muốn hỏi gì không?" | Đúng hành vi | Barge-in + hỏi lại |
 
 ## 3. Tổng hợp
 
 | Chỉ số | Giá trị |
 | --- | --- |
-| Trả lời đúng tài liệu (trong phạm vi) | TODO / 20 |
-| Từ chối đúng (ngoài phạm vi) | TODO / 4 |
-| Câu bịa thông tin | TODO |
-| Lỗi STT (nghe sai làm hỏng câu trả lời) | TODO |
-| Latency trung bình (s) | TODO (`voice-agent latency logs/transcript-<session>.jsonl`) |
+| Trả lời đúng tài liệu (trong phạm vi) | 7 / 8 lần hỏi (4 câu × 2 phiên) |
+| Từ chối đúng (ngoài phạm vi) | 2 / 2 lần hỏi |
+| Câu bịa thông tin | 0 |
+| Lỗi STT (nghe sai làm hỏng câu trả lời) | 1 (câu mưa sao băng, phiên B) |
+| Latency trung bình (s) | 4.95 (4 lượt, p90 6.22; `voice-agent latency`) |
 
 ## 4. Phân tích lỗi
 
-Lỗi đã gặp ở retrieval offline (đã sửa): heading viết kiểu sách vở không chứa từ người dùng
-hay nói, nên câu văn nói khớp nhầm mục khác qua từ chung như "hành tinh", "vòng", "thứ". Cách
-sửa: thêm từ đồng nghĩa và tên tiếng Anh (Pluto) vào heading. Kết quả: 75% lên 100%.
+1. **STT nhận nhầm ngôn ngữ (STT).** Phiên B, câu "tháng mấy có mưa sao băng" nằm giữa một
+   chuỗi câu nói liền, bị `gpt-4o-transcribe` chép thành "Tá muid go maith sa bhaile" (tiếng
+   Ireland), nên bot bỏ qua câu đó. Lỗi STT tương tự ở cuối phiên A ("No-hoqueta."). Đề xuất:
+   hỏi từng câu một, nói rõ; thử `STT_PROVIDER=deepgram` hoặc thêm prompt gợi ý tiếng Việt
+   cho STT.
+2. **Nhiều câu hỏi trong một lượt làm latency tăng (VAD + LLM).** Người dùng nói 4–5 câu liên
+   tiếp và VAD gộp thành một lượt, nên LLM phải tra và trả lời nhiều câu cùng lúc; câu trả lời
+   dài và latency lên tới 5.57–6.22 s. LLM lần đầu (quyết định gọi tool) có TTFB tới 2.19 s.
+   Đề xuất: hỏi từng câu; thử model nhỏ hơn (`gpt-4.1-nano`) để giảm TTFB của LLM.
+3. **STT nghe sai làm đổi ý câu hỏi (STT, prompt xử lý đúng).** Phiên A, "tháng mấy" bị nghe
+   thành "Tháng Mười"; bot vẫn bám tài liệu và trả lời đúng rằng mưa sao băng nổi tiếng vào
+   tháng 8 và tháng 12, không bịa thông tin cho tháng 10. Grounding trong system prompt đã giúp
+   tránh trả lời sai.
 
-Rủi ro dự kiến khi hỏi bằng giọng: STT có thể viết tên riêng nước ngoài (Proxima Centauri,
-Ganymede, Phobos) sai chính tả, làm điểm retrieval giảm.
-
-TODO: sau khi hỏi bằng giọng, ghi 3 lỗi đáng chú ý nhất từ transcript, nguyên nhân
-(STT / retrieval / prompt / TTS) và cách đã sửa hoặc đề xuất sửa.
+Lỗi đã gặp ở retrieval offline (đã sửa): heading viết kiểu sách vở làm 6/24 câu eval sai; thêm
+từ người dùng hay nói vào heading thì đạt 100% (xem mục 1).

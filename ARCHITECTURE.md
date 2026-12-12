@@ -72,22 +72,30 @@ là hành tinh nào", (3) "vì sao sao hỏa có màu đỏ", (4) "tháng mấy 
 
 | # | Thay đổi so với baseline | Latency TB (s) | Số lần bị cắt lời | Đúng / tổng | Nhận xét |
 | --- | --- | ---: | ---: | ---: | --- |
-| 0 | Baseline (`.env.example`) | TODO | TODO | TODO / 5 | TODO |
-| 1 | `VAD_STOP_SECS=0.6` | TODO | TODO | TODO / 5 | TODO |
-| 2 | `LLM_MODEL=gpt-4.1-nano` | TODO | TODO | TODO / 5 | TODO |
-| 3 | `LLM_MAX_TOKENS=120`, `TTS_SPEED=1.15` | TODO | TODO | TODO / 5 | TODO |
+| 0 | Baseline (`.env.example`) | 4.95 (4 lượt, p90 6.22) | 0 | 5 / 5 và 4 / 5 | 2 phiên thật (`transcript-b268fafd`, `transcript-0d5692b1`). Câu "mưa sao băng" lần 2 bị STT nghe thành tiếng Ireland |
+| 1 | `VAD_STOP_SECS=0.6` | chưa đo | chưa đo | chưa đo | Chưa chạy |
+| 2 | `LLM_MODEL=gpt-4.1-nano` | chưa đo | chưa đo | chưa đo | Chưa chạy |
+| 3 | `LLM_MAX_TOKENS=120`, `TTS_SPEED=1.15` | chưa đo | chưa đo | chưa đo | Chưa chạy |
 
-Kết luận cấu hình chốt và trade-off: TODO (điền sau khi đo: cấu hình nào cân bằng latency, số
-lần bị cắt lời và độ đúng; nếu đổi cấu hình chốt thì cập nhật bảng mục 2)
+Latency theo `voice-agent latency` (đo bằng `LatencyObserver`): 6.22, 4.66, 5.57, 3.35 giây.
+TTFB theo log Pipecat ở cùng các lượt: STT 0.95–1.67 s, LLM lần 1 (quyết định gọi tool)
+0.79–2.19 s, LLM lần 2 (sau khi có kết quả tool) 0.75–0.91 s, TTS 0.04–1.03 s. Latency cao chủ
+yếu vì người dùng hỏi nhiều câu trong một lượt nên câu trả lời dài, và mỗi lượt phải gọi LLM hai
+lần (gọi tool rồi mới trả lời).
+
+Kết luận cấu hình chốt và trade-off: giữ baseline. Với `VAD_STOP_SECS=0.2` bot không cắt lời
+người dùng lần nào trong 2 phiên, câu trả lời bám tài liệu và từ chối đúng câu giá vàng. Các
+cấu hình 1–3 chưa được đo nên chưa có số liệu để so sánh; nếu đo thêm, hướng giảm latency là
+model LLM nhỏ hơn (cấu hình 2) vì LLM chiếm phần lớn thời gian.
 
 ## 5. Failure policy
 
 | Tình huống | Hành vi mong muốn | Đã kiểm tra? |
 | --- | --- | --- |
-| Câu hỏi ngoài tài liệu | Từ chối lịch sự, gợi ý chủ đề khác | Offline: 4/4 câu ngoài phạm vi trả `found=false` (`voice-agent eval`). Bằng giọng: TODO |
-| STT nghe sai / câu mơ hồ | Hỏi lại một câu ngắn (quy tắc 6 trong system prompt) | TODO |
-| Người dùng ngắt lời | `ALLOW_INTERRUPTIONS=true`: bot dừng phát ngay, nghe câu mới; transcript ghi `interrupted=true` | TODO |
-| Provider lỗi 401/429/timeout | Trước khi chạy: `voice-agent check --online` báo key sai / hết quota. Khi đang chạy: Pipecat ghi lỗi ra log terminal, chưa có retry riêng | `check --online`: TODO |
+| Câu hỏi ngoài tài liệu | Từ chối lịch sự, gợi ý chủ đề khác | Offline: 4/4 câu ngoài phạm vi trả `found=false`. Bằng giọng: câu giá vàng bị từ chối đúng ở cả 2 phiên |
+| STT nghe sai / câu mơ hồ | Hỏi lại một câu ngắn (quy tắc 6 trong system prompt) | Có: STT nghe "Hm" thì bot hỏi "Bạn có thể nói rõ hơn bạn muốn hỏi gì không?" |
+| Người dùng ngắt lời | `ALLOW_INTERRUPTIONS=true`: bot dừng phát ngay, nghe câu mới; transcript ghi `interrupted=true` | Có: phiên `0d5692b1` có lượt bot bị ngắt, ghi `interrupted=true`; có trong video demo |
+| Provider lỗi 401/429/timeout | Trước khi chạy: `voice-agent check --online` báo key sai / hết quota. Khi đang chạy: Pipecat ghi lỗi ra log terminal, chưa có retry riêng | `check --online`: báo key hợp lệ. Lần chạy đầu mất mạng (`getaddrinfo failed`): Pipecat ghi lỗi, bot im lặng, không crash |
 | Người dùng im lặng lâu | Bot im lặng chờ, không tự nói (chưa làm bài nâng cao D) | Có, theo code: không có handler idle trong `bot.py` |
 
 ## 6. Reproducibility
@@ -104,4 +112,4 @@ voice-agent run               # mở http://localhost:7860/client
 voice-agent latency           # latency TB / p90 từ logs/
 ```
 
-- Phần cứng / mạng khi đo latency: TODO (CPU, RAM, loại mạng, có dùng tai nghe không)
+- Phần cứng khi đo latency: laptop Intel Core i7-10510U, RAM 8 GB, Windows 11, trình duyệt trên cùng máy (`localhost`), gọi API OpenAI qua Internet.
