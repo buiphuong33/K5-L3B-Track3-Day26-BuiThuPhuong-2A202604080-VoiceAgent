@@ -51,7 +51,7 @@ còn lại chưa hỏi nên không đưa vào bảng.
 | --- | --- |
 | Trả lời đúng tài liệu (trong phạm vi) | 7 / 8 lần hỏi (4 câu × 2 phiên) |
 | Từ chối đúng (ngoài phạm vi) | 2 / 2 lần hỏi |
-| Câu bịa thông tin | 0 |
+| Câu bịa thông tin | 0 trong 2 phiên baseline; 1 lần trong lúc tuning cấu hình 3 (xem mục 4) |
 | Lỗi STT (nghe sai làm hỏng câu trả lời) | 1 (câu mưa sao băng, phiên B) |
 | Latency trung bình (s) | 4.95 (4 lượt, p90 6.22; `voice-agent latency`) |
 
@@ -70,6 +70,13 @@ còn lại chưa hỏi nên không đưa vào bảng.
    thành "Tháng Mười"; bot vẫn bám tài liệu và trả lời đúng rằng mưa sao băng nổi tiếng vào
    tháng 8 và tháng 12, không bịa thông tin cho tháng 10. Grounding trong system prompt đã giúp
    tránh trả lời sai.
+
+4. **LLM bỏ qua tool và bịa (prompt / LLM).** Cấu hình 3 (`transcript` trong `logs/cfg3/`):
+   STT nghe "tháng mấy" thành "Tháng Mười có mưa sao băng" (câu khẳng định). Bot không gọi
+   `search_knowledge` (log chỉ có một lần LLM TTFB cho lượt này) và trả lời "Đúng rồi, tháng
+   Mười có mưa sao băng Orionids" — thông tin không có trong tài liệu. Đây là câu bịa duy nhất
+   trong 4 cấu hình tuning. Đề xuất: thêm vào system prompt "câu khẳng định về kiến thức cũng
+   phải gọi tool"; cấu hình chốt (`gpt-4o-mini`) không gặp lỗi này trong lần đo.
 
 Lỗi đã gặp ở retrieval offline (đã sửa): heading viết kiểu sách vở làm 6/24 câu eval sai; thêm
 từ người dùng hay nói vào heading thì đạt 100% (xem mục 1).
