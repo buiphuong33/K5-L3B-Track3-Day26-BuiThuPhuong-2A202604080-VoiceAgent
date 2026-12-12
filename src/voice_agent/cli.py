@@ -1,4 +1,4 @@
-"""CLI: voice-agent {check, ask, eval, run, submission-check}."""
+"""CLI: voice-agent {check, ask, eval, latency, run, submission-check}."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ import sys
 from .config import PROJECT_ROOT, ConfigError, load_config
 from .evaluation import accuracy, load_cases, run_eval
 from .knowledge import KnowledgeBase
+from .latency import read_latencies, summarize
 from .tools import search_knowledge
 
 EVAL_PATH = PROJECT_ROOT / "eval" / "questions.json"
@@ -117,6 +118,26 @@ def cmd_eval(args: argparse.Namespace) -> int:
     return 0 if acc >= MIN_EVAL_ACCURACY else 1
 
 
+def cmd_latency(args: argparse.Namespace) -> int:
+    """In latency trung bình / p50 / p90 từ các file transcript (bài nâng cao C)."""
+    from pathlib import Path
+
+    paths = [Path(p) for p in args.paths] or sorted(
+        (PROJECT_ROOT / "logs").glob("transcript-*.jsonl")
+    )
+    values = read_latencies(paths)
+    if not values:
+        print("Chưa có dòng latency nào trong transcript. Chạy voice-agent run và hỏi vài câu.")
+        return 1
+    stats = summarize(values)
+    print(f"Files: {len(paths)}  |  Lượt đo: {stats['count']}")
+    print(
+        f"Latency TB: {stats['mean']:.2f}s  p50: {stats['p50']:.2f}s  "
+        f"p90: {stats['p90']:.2f}s  max: {stats['max']:.2f}s"
+    )
+    return 0
+
+
 def cmd_run(args: argparse.Namespace) -> int:
     """Chạy Pipecat runner. Runner cần ``bot()`` nằm trong module __main__."""
     try:
@@ -213,6 +234,10 @@ def build_parser() -> argparse.ArgumentParser:
     ev = sub.add_parser("eval", help="Đo retrieval accuracy trên eval/questions.json (offline)")
     ev.add_argument("--path", default=EVAL_PATH)
     ev.set_defaults(func=cmd_eval)
+
+    lat = sub.add_parser("latency", help="Latency TB/p90 từ logs/transcript-*.jsonl (offline)")
+    lat.add_argument("paths", nargs="*", help="File transcript; bỏ trống = mọi file trong logs/")
+    lat.set_defaults(func=cmd_latency)
 
     run = sub.add_parser("run", help="Chạy voice agent, mở http://localhost:7860/client")
     run.add_argument("--host", default="localhost")

@@ -31,6 +31,7 @@ from pipecat.workers.runner import WorkerRunner
 
 from .config import AgentConfig, load_config
 from .knowledge import KnowledgeBase
+from .latency import make_latency_observer
 from .prompts import build_system_prompt
 from .services import build_llm, build_stt, build_tts, build_vad
 from .tools import SEARCH_KNOWLEDGE, knowledge_tool_schema, make_knowledge_handler
@@ -70,10 +71,16 @@ async def run_bot(transport: BaseTransport, runner_args: RunnerArguments, cfg: A
         ]
     )
 
+    def on_latency(seconds: float) -> None:
+        logger.info("Latency lượt này: {:.2f}s", seconds)
+        transcript.write("latency", f"{seconds:.3f}", latency_s=round(seconds, 3))
+
     worker = PipelineWorker(
         pipeline,
         # enable_metrics: log TTFB/processing time của STT, LLM, TTS -> dùng cho bảng latency.
         params=PipelineParams(enable_metrics=True, enable_usage_metrics=True),
+        # Ghi latency (ngừng nói -> bot phát tiếng) vào transcript; xem: voice-agent latency.
+        observers=[make_latency_observer(on_latency)],
     )
     runner = WorkerRunner(handle_sigint=runner_args.handle_sigint)
     await runner.add_workers(worker)
